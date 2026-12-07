@@ -311,8 +311,7 @@
         <span class="section-tag">Request Quotation</span>
         <h2>Discuss Your Plant Requirement</h2>
         <p class="contact-sub">
-          Tell us your daily flow capacity (LPH / KLD) or effluent type. Generate an instant email quotation request to
-          <strong>info@stitchwaste.in</strong> or call us directly.
+          Tell us your daily flow capacity (LPH / KLD) or effluent type. Submit an instant enquiry directly to our engineering desk or reach us at <strong>info@stitchwaste.in</strong>.
         </p>
 
         <div class="direct-cards">
@@ -366,8 +365,12 @@
           <label for="q-notes">Requirement / Location Details *</label>
           <textarea id="q-notes" rows="3" required placeholder="Industry type, raw water TDS/effluent details, installation city..."></textarea>
         </div>
+        <div style="position: absolute; left: -9999px;" aria-hidden="true">
+          <label for="q-website">Website</label>
+          <input type="text" id="q-website" name="website" tabindex="-1" autocomplete="off">
+        </div>
         <div class="form-actions">
-          <button type="submit" class="btn btn-primary" style="flex: 1;">✉️ Send Enquiry via Email</button>
+          <button type="submit" id="btn-submit-quote" class="btn btn-primary" style="flex: 1;">📩 Send Quote Enquiry</button>
           <button type="button" id="btn-copy-quote" class="btn btn-secondary">📋 Copy Brief</button>
         </div>
         <p id="quote-feedback" class="quote-feedback" style="display: none;"></p>

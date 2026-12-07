@@ -96,26 +96,68 @@ document.addEventListener('DOMContentLoaded', () => {
     a.addEventListener('click', () => document.getElementById('nav-links')?.classList.remove('open'));
   });
 
+  const ENQUIRY_ENDPOINT = 'https://attendance.stitchwaste.in/api/public/enquiry';
+
+  const getFormValues = () => ({
+    name: (document.getElementById('q-name')?.value || '').trim(),
+    phone: (document.getElementById('q-phone')?.value || '').trim(),
+    product: document.getElementById('q-product')?.value || 'Water Treatment Plant',
+    capacity: (document.getElementById('q-capacity')?.value || '').trim(),
+    notes: (document.getElementById('q-notes')?.value || '').trim(),
+    website: (document.getElementById('q-website')?.value || '').trim()
+  });
+
   const buildSummary = () => {
-    const name = (document.getElementById('q-name')?.value || '').trim();
-    const phone = (document.getElementById('q-phone')?.value || '').trim();
-    const product = document.getElementById('q-product')?.value || '';
-    const capacity = (document.getElementById('q-capacity')?.value || '').trim();
-    const notes = (document.getElementById('q-notes')?.value || '').trim();
-    return `Enquiry for Stitch Waste (stitchwaste.in)\nName: ${name}\nPhone: ${phone}\nSystem: ${product}\nTarget Capacity: ${capacity || 'TBD'}\nDetails: ${notes}`;
+    const v = getFormValues();
+    return `Enquiry for Stitch Waste (stitchwaste.in)\nName: ${v.name}\nPhone: ${v.phone}\nSystem: ${v.product}\nTarget Capacity: ${v.capacity || 'TBD'}\nDetails: ${v.notes}`;
   };
 
-  document.getElementById('quote-form')?.addEventListener('submit', ev => {
+  document.getElementById('quote-form')?.addEventListener('submit', async ev => {
     ev.preventDefault();
-    const product = document.getElementById('q-product')?.value || 'Water Treatment Plant';
-    const body = buildSummary();
-    const mailUrl = `mailto:info@stitchwaste.in?subject=${encodeURIComponent(`Quote Request: ${product}`)}&body=${encodeURIComponent(body)}`;
+    const payload = getFormValues();
+    const submitBtn = document.getElementById('btn-submit-quote');
     const fb = document.getElementById('quote-feedback');
+    const originalLabel = submitBtn ? submitBtn.innerText : '';
+
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.innerText = 'Sending Enquiry...';
+    }
     if (fb) {
       fb.style.display = 'block';
-      fb.innerText = '✅ Opening your email app addressed to info@stitchwaste.in (you can also call 08047692488).';
+      fb.innerText = '⏳ Submitting your requirement to Stitch Waste engineering desk...';
     }
-    window.location.href = mailUrl;
+
+    try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 8000);
+      const res = await fetch(ENQUIRY_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        signal: controller.signal
+      });
+      clearTimeout(timeoutId);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || `HTTP ${res.status}`);
+      }
+      if (fb) {
+        fb.innerText = '✅ Enquiry sent directly to our Stitch Waste WhatsApp engineering desk! We will reach back shortly (Urgent: 08047692488).';
+      }
+      document.getElementById('quote-form')?.reset();
+    } catch (err) {
+      const mailUrl = `mailto:info@stitchwaste.in?subject=${encodeURIComponent(`Quote Request: ${payload.product}`)}&body=${encodeURIComponent(buildSummary())}`;
+      if (fb) {
+        fb.innerText = `⚠️ Direct gateway busy (${err.message || 'offline'}). Opening your email app to info@stitchwaste.in (or call 08047692488).`;
+      }
+      window.location.href = mailUrl;
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerText = originalLabel || '📩 Send Quote Enquiry';
+      }
+    }
   });
 
   document.getElementById('btn-copy-quote')?.addEventListener('click', async () => {
